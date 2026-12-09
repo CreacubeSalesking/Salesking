@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FieldBase Light – Routenplaner</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+:root{
+  --bg1:#FFFFFF;--bg2:#F7F5EF;--bg3:#F1EFE8;
+  --t1:#1A1A1A;--t2:#5F5E5A;--t3:#9B9891;
+  --b3:#E3E1D8;--b2:#CFCDC4;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --r-md:6px;--r-lg:10px;--nav-w:220px;
+  --accent:#8FBF00;--accent-dim:#6a8f00;--accent-bg:rgba(143,191,0,0.08);
+  --red:#E24B4A;--home:#1A1A1A;
+}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:var(--font);background:var(--bg3);color:var(--t1);display:flex;min-height:100vh;font-size:13px}
+/* Sidebar */
+#sidebar{width:var(--nav-w);background:var(--bg1);border-right:.5px solid var(--b3);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+#sidebar .logo{padding:20px 18px 12px;border-bottom:.5px solid var(--b3)}
+#sidebar .logo span{font-size:18px;font-weight:500;letter-spacing:-.5px}
+#sidebar .logo small{display:block;font-size:11px;color:var(--t3);margin-top:2px}
+nav{flex:1;overflow-y:auto;padding:8px 0}
+nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:var(--t2);cursor:pointer;text-decoration:none}
+nav a:hover{background:var(--bg2);color:var(--t1)}
+nav a.active{background:var(--accent-bg);color:var(--accent);font-weight:500}
+nav a i{font-size:17px;width:20px}
+nav .section-label{font-size:10px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;padding:12px 18px 4px}
+#sidebar .foot{padding:12px 18px;border-top:.5px solid var(--b3);font-size:11px;color:var(--t3)}
+/* Main */
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:var(--bg1);border-bottom:.5px solid var(--b3);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.topbar h1{font-size:15px;font-weight:500;flex:1}
+.content{flex:1;padding:20px 24px}
+.view{display:none}.view.active{display:block}
+/* Components */
+.card{background:var(--bg1);border:.5px solid var(--b3);border-radius:var(--r-lg);padding:18px;margin-bottom:16px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.card-hd h3{font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px}
+.card-hd h3 i{font-size:17px;color:var(--t3)}
+.hint{font-size:12px;color:var(--t3);line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:var(--r-md);border:.5px solid var(--b2);background:var(--bg1);color:var(--t1);font-size:13px;cursor:pointer;font-family:var(--font);text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--bg2)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:var(--accent-dim)}
+.btn.sm{padding:4px 9px;font-size:11px}
+.btn.icon{padding:5px 7px}
+.btn.danger{color:#A32D2D;border-color:#F4C2C2}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.pulse{box-shadow:0 0 0 3px var(--accent-bg);border-color:var(--accent)}
+.badge{background:var(--accent-bg);color:var(--accent);font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500;white-space:nowrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap}
+.pill.green{background:#EAF3DE;color:#3B6D11}.pill.amber{background:#FAEEDA;color:#854F0B}
+.pill.blue{background:#E6F1FB;color:#185FA5}.pill.gray{background:var(--bg3);color:var(--t2)}.pill.red{background:#FCEBEB;color:#A32D2D}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fg{margin-bottom:12px}
+.fg label{font-size:12px;color:var(--t2);display:block;margin-bottom:4px}
+input,select,textarea{font-size:13px;border:.5px solid var(--b2);border-radius:var(--r-md);padding:7px 10px;background:var(--bg1);color:var(--t1);font-family:var(--font);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-bg);border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:var(--bg2);border:.5px solid var(--b3);font-size:12px;cursor:pointer;user-select:none}
+.tag.active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.tag i{font-size:12px}
+.grp-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--t3);margin:10px 0 6px}
+.toggle{width:32px;height:18px;background:var(--bg2);border-radius:99px;cursor:pointer;position:relative;border:.5px solid var(--b2);flex-shrink:0}
+.toggle.on{background:var(--accent);border-color:var(--accent)}
+.toggle::after{content:'';position:absolute;width:12px;height:12px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .15s}
+.toggle.on::after{left:16px}
+.seg{display:inline-flex;border:.5px solid var(--b2);border-radius:var(--r-md);overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--bg1);padding:6px 12px;font-size:12px;cursor:pointer;font-family:var(--font);color:var(--t2)}
+.seg button+button{border-left:.5px solid var(--b2)}
+.seg button.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--bg2);border-radius:var(--r-md);padding:10px 12px}
+.kpi .l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.kpi .v{font-size:18px;font-weight:500;margin-top:2px;white-space:nowrap}
+.banner{background:var(--accent-bg);border:.5px solid var(--accent);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start}
+.banner i{font-size:22px;color:var(--accent)}
+.banner.warn{background:#FFFBF0;border-color:#FAC775}.banner.warn i{color:#854F0B}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--t3);font-weight:500;text-align:left;padding:6px 8px;border-bottom:.5px solid var(--b3)}
+tbody tr{border-bottom:.5px solid var(--b3)}
+tbody td{padding:8px;vertical-align:middle}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:#A32D2D}
+#hamburger{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--r-md);border:.5px solid var(--b2);background:var(--bg1);cursor:pointer}
+#hamburger i{font-size:20px}
+#mobileOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:49}
+#mobileOverlay.open{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="mobileOverlay" onclick="closeSidebar()"></div>
+
+<div id="sidebar">
+  <div class="logo"><span>Field<strong>Base</strong> Light</span><small>Routen- &amp; Tourplaner</small></div>
+  <nav>
+    <div class="section-label">Planung</div>
+    <a data-view="tour" onclick="showView('tour')"><i class="ti ti-route"></i>Tourplanung</a>
+    <a data-view="orte" onclick="showView('orte')"><i class="ti ti-map-pins"></i>Orte</a>
+    <div class="section-label">Verwaltung</div>
+    <a data-view="setup" onclick="showView('setup')"><i class="ti ti-settings"></i>Einrichtung</a>
+  </nav>
+  <div class="foot">Keine Kundendaten – nur Orte.<br>Daten bleiben lokal im Browser.</div>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <div id="hamburger" onclick="toggleSidebar()"><i class="ti ti-menu-2"></i></div>
+    <h1 id="viewTitle">Tourplanung</h1>
+    <span class="badge" id="mapsBadge">Karte aus</span>
+  </div>
+  <div class="content">
+
+<!-- ═════════════ TOURPLANUNG ═════════════ -->
+<style>
+.tour-head{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.tour-head .fg{margin:0}
+.tour-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+#googleMap{width:100%;height:460px;border-radius:var(--r-md);background:var(--bg2);position:relative}
+#mapPh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--t3);text-align:center;padding:20px}
+#mapPh i{font-size:36px}
+.legend{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--t3);flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.add-row{display:flex;gap:8px;margin-bottom:6px}
+.add-row input{flex:1}
+.add-opts{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--t2);margin-bottom:14px;flex-wrap:wrap}
+.add-opts label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.add-opts input[type=checkbox]{width:auto}
+.link{color:var(--accent);cursor:pointer;text-decoration:none}
+.link:hover{text-decoration:underline}
+/* Timeline */
+.tl{position:relative}
+.tl-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0}
+.tl-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tl-row.home .tl-num{background:var(--home)}
+.tl-row.home .tl-num i{font-size:15px}
+.tl-title{font-weight:500;font-size:13px;overflow-wrap:anywhere}
+.tl-sub{font-size:11px;color:var(--t3);margin-top:2px;overflow-wrap:anywhere}
+.tl-time{text-align:right;font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl-time small{display:block;font-weight:400;font-size:11px;color:var(--t3)}
+.tl-ctrl{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.tl-ctrl label{font-size:11px;color:var(--t3);display:flex;align-items:center;gap:4px}
+.tl-ctrl input{width:auto;padding:4px 6px;font-size:12px}
+.tl-ctrl input[type=number]{width:64px}
+.tl-ctrl .stay.own input{border-color:var(--accent);background:var(--accent-bg);font-weight:600;color:var(--accent-dim)}
+.tl-ctrl .base{font-size:11px;color:var(--t3)}
+.tl-ctrl .sp{flex:1}
+.tl-leg{margin-left:13px;border-left:2px dashed var(--b2);padding:4px 0 4px 26px;font-size:11px;color:var(--t3);white-space:nowrap}
+.tl-pause{margin-left:13px;border-left:2px dashed var(--b2);padding:6px 0 6px 26px;font-size:12px;color:#854F0B}
+.tl-row.stop{border-top:.5px solid var(--b3)}
+.tl-row.drag-over{background:var(--accent-bg)}
+.tl-empty{padding:24px 0;text-align:center;color:var(--t3);font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn{flex:1;min-width:130px}
+#navLinks{margin-top:10px;display:none;font-size:12px}
+#icsBox{display:none;margin-top:12px;padding:12px 14px;background:var(--bg2);border-radius:var(--r-md);font-size:12px}
+#icsBox label{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer}
+#icsBox input[type=checkbox]{width:auto}
+#navLinks a{display:inline-flex;margin:4px 8px 0 0}
+/* Vorschläge */
+.sug{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:.5px solid var(--b3);cursor:pointer}
+.sug:last-child{border-bottom:0}
+.sug .info{flex:1;min-width:0}
+.sug .n{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug .a{font-size:11px;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug-grp{font-size:11px;font-weight:500;color:var(--t2);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.05em}
+#sugList{max-height:420px;overflow-y:auto}
+@media print{
+  #sidebar,.topbar,.no-print,#mapCard,#sugCard,.tl-ctrl,.add-row,.add-opts,.actions,#navLinks{display:none!important}
+  body{background:#fff}.content{padding:0}.card{border:0;padding:0}
+  .tour-layout{display:block}
+  #printHead{display:block!important}
+}
+</style>
+<div class="view" id="v-tour">
+  <div id="tourBanner"></div>
+  <div class="card no-print">
+    <div class="tour-head">
+      <div class="fg" style="flex:2;min-width:200px"><label>Tour</label><select id="tourSelect" onchange="selectTour(this.value)"></select></div>
+      <div class="fg" style="min-width:140px"><label>Datum</label><input type="date" id="tourDate" onchange="updTour('datum',this.value)"></div>
+      <div class="fg" style="width:110px"><label>Abfahrt Home</label><input type="time" id="tourStart" onchange="updTour('start',this.value)"></div>
+      <div class="fg" style="flex:1;min-width:150px"><label>Bezeichnung (optional)</label><input id="tourName" placeholder="z. B. Mittelfranken West" onchange="updTour('name',this.value)"></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" onclick="newTour()" title="Neue Tour"><i class="ti ti-plus"></i>Neu</button>
+        <button class="btn icon" onclick="duplicateTour()" title="Tour duplizieren"><i class="ti ti-copy"></i></button>
+        <button class="btn icon danger" onclick="deleteTour()" title="Tour löschen"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tour-layout">
+    <!-- Linke Spalte: Stopps & Zeitplan -->
+    <div class="card" id="tourCard">
+      <div id="printHead" style="display:none;margin-bottom:12px"></div>
+      <div class="card-hd"><h3><i class="ti ti-list-numbers"></i>Stopps &amp; Zeitplan</h3><span class="badge" id="stopCount">0 Stopps</span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="add-row">
+        <input id="addInput" list="orteDatalist" placeholder="Ort, Adresse oder gespeicherten Ort eingeben…" onkeydown="if(event.key==='Enter')addStopFromInput()">
+        <datalist id="orteDatalist"></datalist>
+        <datalist id="stayPresets"><option value="10"><option value="15"><option value="20"><option value="30"><option value="45"><option value="60"><option value="90"><option value="120"></datalist>
+        <button class="btn primary" onclick="addStopFromInput()"><i class="ti ti-plus"></i>Stopp</button>
+      </div>
+      <div class="add-opts">
+        <label><input type="checkbox" id="addRemember" checked>Neue Orte in Ortsliste merken</label>
+        <span class="link" onclick="toggleBulk()"><i class="ti ti-list"></i> Mehrere Orte einfügen</span>
+      </div>
+      <div id="bulkBox" style="display:none;margin-bottom:14px">
+        <textarea id="bulkInput" placeholder="Ein Ort pro Zeile, z. B.&#10;Ansbach&#10;Hauptstraße 12, 91522 Ansbach&#10;Blumen Huber; Rothenburg ob der Tauber"></textarea>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm primary" onclick="addBulk()">Alle hinzufügen</button><span class="hint">Format: <em>Ort</em> · <em>Adresse</em> · oder <em>Bezeichnung; Ort/Adresse</em></span></div>
+      </div>
+      <div class="tl" id="timeline"></div>
+      <div class="actions">
+        <button class="btn" id="btnCalc" onclick="computeRoute(false)"><i class="ti ti-refresh"></i>Zeiten berechnen</button>
+        <button class="btn" onclick="computeRoute(true)"><i class="ti ti-arrows-shuffle"></i>Reihenfolge optimieren</button>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="openNavigation()"><i class="ti ti-navigation"></i>In Google Maps öffnen</button>
+        <button class="btn" onclick="toggleIcs()"><i class="ti ti-calendar-plus"></i>In Outlook-Kalender</button>
+        <button class="btn" onclick="copyTourText()"><i class="ti ti-clipboard-text"></i>Als Text kopieren</button>
+        <button class="btn icon" onclick="window.print()" title="Drucken / PDF"><i class="ti ti-printer"></i></button>
+      </div>
+      <div id="navLinks"></div>
+      <div id="icsBox" class="no-print">
+        <div style="font-weight:500;margin-bottom:8px;font-size:13px">Kalenderexport (.ics – Outlook, iPhone, Google)</div>
+        <label><input type="checkbox" id="icsVisits" checked>Ein Termin je Stopp (Ankunft bis Abfahrt)</label>
+        <label><input type="checkbox" id="icsDrive" checked>Fahrzeiten als eigene Termine blocken</label>
+        <label><input type="checkbox" id="icsPause" checked>Mittagspause eintragen</label>
+        <label><input type="checkbox" id="icsTour">Zusätzlich gesamte Tour als ein Ganztagestermin mit Ablauf</label>
+        <label><input type="checkbox" id="icsAlarm" checked>Erinnerung 15 min vor jedem Besuch</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary sm" onclick="exportIcs()"><i class="ti ti-download"></i>.ics herunterladen</button></div>
+        <div class="hint" style="margin-top:8px">Outlook (Desktop): Datei → Öffnen und exportieren → Importieren/Exportieren → „iCalendar-Datei importieren“ → <b>Importieren</b> (nicht „Als neuen Kalender öffnen“).<br>Outlook im Browser: Kalender → Kalender hinzufügen → Aus Datei hochladen.<br>Erneuter Export derselben Tour aktualisiert die Termine, statt sie doppelt anzulegen (gleiche Termin-IDs).</div>
+      </div>
+    </div>
+
+    <!-- Rechte Spalte: Karte & Vorschläge -->
+    <div>
+      <div class="card" id="mapCard">
+        <div class="card-hd">
+          <h3><i class="ti ti-map-2"></i>Karte</h3>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--t2)">Kundenvorschläge</span>
+            <div class="toggle" id="sugToggle" onclick="toggleSuggestions()" title="Vorschläge ein-/ausschalten"></div>
+          </div>
+        </div>
+        <div id="googleMap"><div id="mapPh"><i class="ti ti-map-off"></i><div style="font-weight:500">Karte nicht geladen</div><div style="font-size:12px;max-width:260px">Google-Maps-API-Key in der <span class="link" onclick="showView('setup')">Einrichtung</span> hinterlegen.</div></div></div>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--home)"></span>Home</span>
+          <span><span class="dot" style="background:var(--accent)"></span>Stopps</span>
+          <span id="sugLegend" style="display:none"><span class="dot" style="background:var(--red)"></span>Vorschläge</span>
+        </div>
+      </div>
+      <div class="card" id="sugCard" style="display:none">
+        <div class="card-hd">
+          <h3><i class="ti ti-building-store"></i>Kundenvorschläge</h3>
+          <div style="display:flex;gap:6px;align-items:center"><span class="badge" id="sugCount">0</span><button class="btn sm" onclick="searchSuggestions()"><i class="ti ti-search"></i>Suchen</button></div>
+        </div>
+        <div class="hint" id="sugInfo" style="margin-bottom:8px"></div>
+        <div id="sugList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════ ORTE ═════════════ -->
+<div class="view" id="v-orte">
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <div class="card-hd"><h3><i class="ti ti-map-pin-plus"></i><span id="ortFormTitle">Ort hinzufügen</span></h3></div>
+      <div class="fg"><label>Bezeichnung <span class="hint">(optional – z. B. „Markt Süd“, „Lager“)</span></label><input id="oLabel"></div>
+      <div class="form-row">
+        <div class="fg"><label>Straße &amp; Nr. <span class="hint">(optional)</span></label><input id="oStrasse"></div>
+        <div class="fg"><label>PLZ / Ort</label><input id="oOrt" placeholder="91522 Ansbach"></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Aufenthalt (Min.) <span class="hint">leer = Standard</span></label><input type="number" id="oStay" min="0" step="5"></div>
+        <div class="fg"><label>Notiz</label><input id="oNotiz" placeholder="z. B. Anlieferung hinten"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn primary" onclick="saveOrtForm()"><i class="ti ti-device-floppy"></i>Speichern</button>
+        <button class="btn" onclick="resetOrtForm()">Zurücksetzen</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3><i class="ti ti-file-import"></i>Liste importieren</h3></div>
+      <p class="hint" style="margin-bottom:8px">Eine Zeile pro Ort. Trennzeichen Semikolon oder Tab (direkt aus Excel kopierbar):<br><em>Ort</em> · <em>Bezeichnung; Ort</em> · <em>Bezeichnung; Straße; PLZ Ort</em></p>
+      <textarea id="importInput" style="min-height:110px" placeholder="Erlangen&#10;Markt Nord; Nürnberger Str. 5; 91052 Erlangen"></textarea>
+      <button class="btn" style="margin-top:8px" onclick="importOrte()"><i class="ti ti-upload"></i>Importieren</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd">
+      <h3><i class="ti ti-map-pins"></i>Gespeicherte Orte</h3>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="orteSearch" placeholder="Suchen…" style="width:180px" oninput="renderOrte()">
+        <button class="btn sm" onclick="geocodeAll()" title="Alle ungeprüften Orte auf der Karte verorten"><i class="ti ti-map-pin-search"></i>Verorten</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Bezeichnung</th><th>Adresse / Ort</th><th>Genauigkeit</th><th>Aufenthalt / Notiz</th><th style="text-align:right">Aktionen</th></tr></thead><tbody id="orteBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═════════════ EINRICHTUNG ═════════════ -->
+<div class="view" id="v-setup">
+  <div id="setupBanner"></div>
+  <div class="grid2" style="align-items:start">
+    <div>
+      <div class="card">
+        <div class="card-hd"><h3><i class="ti ti-home"></i>Startpunkt (Home)</h3><span class="pill gray" id="homeStatus">nicht gesetzt</span></div>
+        <div class="form-row">
+          <div class="fg"><label>Straße &amp; Nr.</label><input id="sHomeStrasse" placeholder="Musterstraße 1"></div>
+          <div class="fg"><label>PLZ / Ort</label><input id="sHomeOrt" placeholder="91052 Erlangen"></div>
+        </div>
+        <div class="hint" id="homeFmt" style="margin-bottom:10px"></div>
+        <button class="btn primary" onclick="saveHome()"><i class="ti ti-map-pin-check"></i>Prüfen &amp; speichern</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h3><i class="ti ti-key"></i>Google Maps</h3><span class="pill gray" id="keyStatus">kein Key</span></div>
+        <div class="fg"><label>API-Key</label><input id="sKey" placeholder="AIzaSy…" autocomplete="off"></div>
+        <div id="setupMapsErr"></div>
+        <p class="hint" style="margin-bottom:10px">Gleicher Key wie in FieldBase. Benötigt: Maps JavaScript API, Geocoding API, Directions API und Places API (New). Läuft die App unter derselben Adresse wie FieldBase (GitHub Pages), wird der Key automatisch übernommen.</p>
+        <button class="btn primary" onclick="saveKey()"><i class="ti ti-plug"></i>Speichern &amp; Karte laden</button>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h3><i class="ti ti-clock"></i>Zeitplanung – Standards</h3></div>
+        <div class="form-row">
+          <div class="fg"><label>Abfahrt</label><input type="time" id="sStart" data-s="start"></div>
+          <div class="fg"><label>Arbeitsende (Warnung)</label><input type="time" id="sEnde" data-s="ende"></div>
+          <div class="fg"><label>Aufenthalt je Stopp (Min.)</label><input type="number" id="sStay" min="0" step="5" data-s="aufenthalt"></div>
+          <div class="fg"><label>Fahrzeit-Puffer (%)</label><input type="number" id="sPuffer" min="0" max="100" step="5" data-s="puffer"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin:4px 0 12px"><div class="toggle" id="sReturn" onclick="toggleSetting('rueckkehr',this)"></div><span>Tour endet wieder zu Hause</span></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div class="toggle" id="sPause" onclick="toggleSetting('pauseAn',this)"></div><span>Mittagspause einplanen</span></div>
+        <div class="form-row">
+          <div class="fg"><label>Pause ab</label><input type="time" id="sPauseAb" data-s="pauseAb"></div>
+          <div class="fg"><label>Dauer (Min.)</label><input type="number" id="sPauseMin" min="0" step="5" data-s="pauseMin"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h3><i class="ti ti-database-export"></i>Datensicherung</h3></div>
+        <p class="hint" style="margin-bottom:10px">Orte, Touren und Einrichtung als Datei sichern – z. B. um sie auf das iPad zu übertragen.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="exportData()"><i class="ti ti-download"></i>Exportieren</button>
+          <label class="btn"><i class="ti ti-upload"></i>Importieren<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-hd"><h3><i class="ti ti-building-store"></i>Kundenvorschläge</h3><span class="badge" id="typCount"></span></div>
+        <p class="hint" style="margin-bottom:12px">Einmal einrichten: Welche Branchen sollen im Umkreis deiner Tour als mögliche Neukunden angezeigt werden? Die Vorschläge schaltest du in der Tourplanung per Schalter dazu.</p>
+        <div class="fg"><label>Umkreis: <strong id="radiusVal"></strong></label><input type="range" id="sRadius" min="1" max="50" step="1" oninput="$('radiusVal').textContent=this.value+' km'" data-s="radius" style="padding:0"></div>
+        <div class="fg"><label>Suchen …</label>
+          <div class="seg" id="sModus">
+            <button data-m="stopps" onclick="setModus('stopps')">um jeden Stopp</button>
+            <button data-m="route" onclick="setModus('route')">entlang der Route</button>
+            <button data-m="home" onclick="setModus('home')">um Home</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="fg"><label>Max. Treffer je Suchpunkt</label><select id="sMax" data-s="max"><option>5</option><option>10</option><option>15</option><option>20</option></select></div>
+          <div class="fg"><label>Bewertungen laden</label><div style="display:flex;align-items:center;gap:8px;height:33px"><div class="toggle" id="sRating" onclick="toggleSetting('rating',this)"></div><span class="hint">höherer Places-Tarif</span></div></div>
+        </div>
+
+        <div id="typGroups"></div>
+
+        <div class="grp-label">Eigene Suchbegriffe</div>
+        <p class="hint" style="margin-bottom:6px">Für Branchen, die Google nicht als Kategorie kennt (z. B. Raumausstatter, Hofladen, Concept Store).</p>
+        <div style="display:flex;gap:8px;margin-bottom:8px"><input id="termInput" placeholder="Suchbegriff…" onkeydown="if(event.key==='Enter')addTerm()"><button class="btn" onclick="addTerm()"><i class="ti ti-plus"></i></button></div>
+        <div class="tag-list" id="termList"></div>
+        <div class="hint" style="margin-bottom:6px">Schnell hinzufügen:</div>
+        <div class="tag-list" id="termQuick"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;border-top:.5px solid var(--b3);flex-wrap:wrap">
+          <span class="hint" id="ignoreInfo"></span>
+          <button class="btn sm" onclick="resetIgnore()"><i class="ti ti-eye"></i>Ausgeblendete zurücksetzen</button>
+        </div>
+      </div>
+      <button class="btn primary" style="width:100%" onclick="finishSetup()"><i class="ti ti-check"></i>Einrichtung abschließen – zur Tourplanung</button>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// 1. KONSTANTEN & DATEN
+// ═══════════════════════════════════════════
+const LS = 'fbl_';
+const BRANCHEN = [
+  { g:'Wohnen, Deko & Geschenke', t:[
+    ['home_goods_store','Haushaltswaren / Wohnaccessoires'],['gift_shop','Geschenkartikel'],['florist','Floristik'],
+    ['garden_center','Gartencenter'],['furniture_store','Möbel'],['home_improvement_store','Baumarkt'],
+    ['hardware_store','Eisenwaren'],['department_store','Kaufhaus'],['discount_store','Discounter / Sonderposten'],
+    ['book_store','Buchhandlung'],['store','Laden allgemein'] ]},
+  { g:'Lebensmittel', t:[
+    ['supermarket','Supermarkt'],['grocery_store','Lebensmittelgeschäft'],['convenience_store','Nahversorger / Kiosk'],
+    ['bakery','Bäckerei'],['butcher_shop','Metzgerei'],['liquor_store','Getränke / Wein'],['market','Markt'] ]},
+  { g:'Mode & Fachhandel', t:[
+    ['clothing_store','Bekleidung'],['shoe_store','Schuhe'],['jewelry_store','Schmuck'],['sporting_goods_store','Sport'],
+    ['pet_store','Tierbedarf'],['electronics_store','Elektronik'],['shopping_mall','Einkaufszentrum'] ]},
+  { g:'Gastro, Hotel & Pflege', t:[
+    ['cafe','Café'],['restaurant','Restaurant'],['hotel','Hotel'],['spa','Wellness / Spa'],
+    ['pharmacy','Apotheke'],['drugstore','Drogerie'],['beauty_salon','Kosmetik'],['hair_care','Friseur'] ]},
+];
+const TYP_LABEL = Object.fromEntries(BRANCHEN.flatMap(g => g.t));
+const QUICK_TERMS = ['EDEKA','Hofladen','Raumausstatter','Concept Store','Wohnaccessoires','Dekoration','Landhaus','Töpferei'];
+
+const DEFAULT_SETTINGS = {
+  home: { strasse:'', ort:'', lat:null, lng:null, fmt:'' },
+  mapsKey: '',
+  start: '08:00', ende: '18:00', aufenthalt: 45, puffer: 10, rueckkehr: true,
+  pauseAn: false, pauseAb: '12:00', pauseMin: 30,
+  sugAn: false, radius: 10, modus: 'stopps', max: 10, rating: false,
+  typen: ['supermarket','home_goods_store','gift_shop','florist','garden_center'],
+  begriffe: [], ignoriert: [], setup: false,
+};
+
+function load(k, def) { try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+function store(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch(e) { toast('Speichern im Browser nicht möglich', true); } }
+
+let settings = Object.assign({}, DEFAULT_SETTINGS, load('settings', {}));
+settings.home = Object.assign({}, DEFAULT_SETTINGS.home, settings.home || {});
+if (!settings.mapsKey) { try { settings.mapsKey = localStorage.getItem('fieldcrm_mapskey') || ''; } catch(e) {} }
+let orte   = load('orte', []);
+let touren = load('touren', []);
+let aktiveTourId = load('aktiveTour', null);
+
+const saveSettings = () => store('settings', settings);
+const saveOrte     = () => store('orte', orte);
+const saveTouren   = () => { store('touren', touren); store('aktiveTour', aktiveTourId); };
+
+// ═══════════════════════════════════════════
+// 2. HELFER
+// ═══════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const toMin = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fromMin = m => { m = Math.round(m); const h = Math.floor(m / 60) % 24, mm = ((m % 60) + 60) % 60; return String(h).padStart(2,'0') + ':' + String(mm).padStart(2,'0'); };
+const durTxt = m => { m = Math.round(m); return m >= 60 ? Math.floor(m/60) + ' h ' + String(m%60).padStart(2,'0') + ' min' : m + ' min'; };
+const kmTxt = km => km.toLocaleString('de-DE', { maximumFractionDigits: km < 10 ? 1 : 0 }) + ' km';
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function dateLabel(s) { if (!s) return ''; const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString('de-DE', { weekday:'short', day:'2-digit', month:'2-digit', year:'numeric' }); }
+function haversine(a, b) {
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+let toastTimer;
+function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', 3200); }
+
+const ortById = id => orte.find(o => o.id === id);
+const ortQuery = o => [o.strasse, o.ort].filter(Boolean).join(', ');
+const ortTitle = o => o ? (o.label || o.strasse && (o.strasse + ', ' + o.ort) || o.ort || o.fmt || 'Ort') : 'Unbekannter Ort';
+const ortSub = o => { if (!o) return ''; const q = ortQuery(o); return o.label ? (o.fmt || q) : (o.fmt && !o.fmt.startsWith(q) ? o.fmt : ''); };
+const hasCoords = o => o && typeof o.lat === 'number';
+const homeOk = () => typeof settings.home.lat === 'number';
+
+// ═══════════════════════════════════════════
+// 3. TOUREN
+// ═══════════════════════════════════════════
+function getTour() { return touren.find(t => t.id === aktiveTourId); }
+function newTour(silent) {
+  const t = { id: uid(), datum: todayStr(), start: settings.start, name: '', stops: [] };
+  touren.push(t); aktiveTourId = t.id; saveTouren();
+  tourCalc = null; sugResults = [];
+  renderTour();
+  if (!silent) toast('Neue Tour angelegt');
+}
+function duplicateTour() {
+  const t = getTour(); if (!t) return;
+  const c = JSON.parse(JSON.stringify(t)); c.id = uid(); c.name = (t.name ? t.name + ' ' : '') + '(Kopie)';
+  touren.push(c); aktiveTourId = c.id; saveTouren(); tourCalc = null; sugResults = []; renderTour();
+  toast('Tour dupliziert');
+}
+function deleteTour() {
+  const t = getTour(); if (!t) return;
+  if (!confirm('Diese Tour löschen?')) return;
+  touren = touren.filter(x => x.id !== t.id);
+  aktiveTourId = touren.length ? touren[touren.length-1].id : null;
+  cleanupTemp(); saveTouren();
+  if (!aktiveTourId) newTour(true); else { tourCalc = null; sugResults = []; renderTour(); }
+}
+function selectTour(id) { aktiveTourId = id; saveTouren(); tourCalc = null; sugResults = []; renderTour(); scheduleAutoCalc(); }
+function updTour(key, val) { const t = getTour(); if (!t) return; t[key] = val; saveTouren(); renderTourSelect(); if (key !== 'name') { invalidate(); } }
+
+function cleanupTemp() {
+  const used = new Set(touren.flatMap(t => t.stops.map(s => s.oid)));
+  orte = orte.filter(o => !o.temp || used.has(o.id)); saveOrte();
+}
+
+// ═══════════════════════════════════════════
+// 4. STOPPS
+// ═══════════════════════════════════════════
+function parseLine(line) {
+  const p = line.split(/;|\t/).map(s => s.trim()).filter(Boolean);
+  if (!p.length) return null;
+  if (p.length === 1) {
+    // "Straße Nr, PLZ Ort" → Straße + Ort trennen
+    const m = p[0].match(/^(.+\d+\s*[a-zA-Z]?)\s*,\s*(.+)$/);
+    return m ? { label:'', strasse:m[1], ort:m[2] } : { label:'', strasse:'', ort:p[0] };
+  }
+  if (p.length === 2) return { label:p[0], strasse:'', ort:p[1] };
+  return { label:p[0], strasse:p[1], ort:p.slice(2).join(' ') };
+}
+function createOrt(data, temp) {
+  const o = { id: uid(), label: data.label || '', strasse: data.strasse || '', ort: data.ort || '', notiz: data.notiz || '',
+    aufenthalt: data.aufenthalt ?? null, lat: data.lat ?? null, lng: data.lng ?? null, fmt: data.fmt || '', approx: data.approx ?? null,
+    gid: data.gid || null, temp: !!temp };
+  orte.push(o); saveOrte(); return o;
+}
+let datalistMap = {};
+function addStopFromInput() {
+  const inp = $('addInput'); const v = inp.value.trim(); if (!v) return;
+  let o = datalistMap[v] ? ortById(datalistMap[v]) : null;
+  if (!o) o = orte.find(x => !x.temp && (x.label && x.label.toLowerCase() === v.toLowerCase()));
+  if (!o) { const d = parseLine(v); if (!d) return; o = createOrt(d, !$('addRemember').checked); }
+  addStop(o.id); inp.value = '';
+}
+function addStop(oid, afterIndex) {
+  let t = getTour(); if (!t) { newTour(true); t = getTour(); }
+  const s = { oid, termin: '', aufenthalt: null };
+  if (typeof afterIndex === 'number') t.stops.splice(afterIndex + 1, 0, s); else t.stops.push(s);
+  if (t.stops.length > 23) toast('Hinweis: Google berechnet max. 23 Zwischenstopps je Route', true);
+  saveTouren(); renderOrte(); invalidate();
+}
+function toggleBulk() { const b = $('bulkBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+function addBulk() {
+  const lines = $('bulkInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return;
+  const remember = $('addRemember').checked;
+  let t = getTour(); if (!t) { newTour(true); t = getTour(); }
+  lines.forEach(l => { const d = parseLine(l); if (d) { const o = createOrt(d, !remember); t.stops.push({ oid:o.id, termin:'', aufenthalt:null }); } });
+  $('bulkInput').value = ''; toggleBulk(); saveTouren(); renderOrte(); invalidate();
+  toast(lines.length + ' Stopps hinzugefügt');
+}
+function saveStayToOrt(i) {
+  const t = getTour(); const s = t.stops[i]; const o = ortById(s.oid); if (!o || s.aufenthalt == null) return;
+  o.aufenthalt = s.aufenthalt; s.aufenthalt = null; saveOrte(); saveTouren(); renderOrte(); invalidate();
+  toast(o.aufenthalt + ' min als Aufenthalt für „' + ortTitle(o) + '“ gespeichert');
+}
+function moveStop(i, dir) {
+  const t = getTour(); const j = i + dir; if (j < 0 || j >= t.stops.length) return;
+  [t.stops[i], t.stops[j]] = [t.stops[j], t.stops[i]]; saveTouren(); invalidate();
+}
+function removeStop(i) { const t = getTour(); t.stops.splice(i, 1); saveTouren(); cleanupTemp(); invalidate(); }
+function setStop(i, key, val) {
+  const t = getTour(); t.stops[i][key] = key === 'aufenthalt' ? (val === '' ? null : Math.max(0, +val)) : val;
+  saveTouren(); invalidate();
+}
+// Drag & Drop
+let dragIdx = null;
+function onDragStart(e, i) { dragIdx = i; e.dataTransfer.effectAllowed = 'move'; }
+function onDragOver(e, el) { e.preventDefault(); el.classList.add('drag-over'); }
+function onDragLeave(el) { el.classList.remove('drag-over'); }
+function onDrop(e, i) {
+  e.preventDefault(); const t = getTour(); if (dragIdx === null || dragIdx === i) return;
+  const [s] = t.stops.splice(dragIdx, 1); t.stops.splice(i, 0, s); dragIdx = null; saveTouren(); invalidate();
+}
+
+// ═══════════════════════════════════════════
+// 5. GOOGLE MAPS
+// ═══════════════════════════════════════════
+let gMap = null, gGeocoder = null, gDirRenderer = null, mapsReady = false;
+let stopMarkers = [], homeMarker = null, sugMarkers = [], infoWin = null;
+
+function loadMaps() {
+  if (!settings.mapsKey || $('gmScript')) return;
+  window.__fblMapsReady = () => { mapsReady = true; initMap(); };
+  window.gm_authFailure = () => { mapsReady = false; setMapsBadge('err'); setTimeout(showMapsError, 150); };
+  if (!console.__fblHooked) {
+    console.__fblHooked = true;
+    ['error','warn'].forEach(fn => { const orig = console[fn].bind(console); console[fn] = (...a) => {
+      try { const m = a.map(String).join(' ').match(/([A-Za-z]+MapError)/); if (m) { mapsErrorCode = m[1]; showMapsError(); } } catch(e) {}
+      orig(...a); }; });
+  }
+  const s = document.createElement('script');
+  s.id = 'gmScript';
+  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(settings.mapsKey) + '&libraries=places,geometry&language=de&region=DE&callback=__fblMapsReady';
+  s.async = true;
+  s.onerror = () => setMapsBadge('err');
+  document.head.appendChild(s);
+  setMapsBadge('wait');
+}
+let mapsErrorCode = '';
+const MAPS_FEHLER = {
+  RefererNotAllowedMapError: () => location.protocol === 'file:'
+    ? 'Die Datei wurde direkt vom Computer geöffnet (file://). Dein Key ist vermutlich auf Websites eingeschränkt – das funktioniert dann nur online. Datei ins GitHub-Repo (neben FieldBase) hochladen und über die github.io-Adresse öffnen.'
+    : 'Diese Adresse ist für deinen Key nicht freigegeben. Google Cloud Console → APIs & Dienste → Anmeldedaten → Key öffnen → Website-Einschränkungen → hinzufügen: <b>' + esc(location.origin) + '/*</b>',
+  ApiNotActivatedMapError: () => 'Die <b>Maps JavaScript API</b> ist im Projekt nicht aktiviert. Cloud Console → APIs & Dienste → Bibliothek → „Maps JavaScript API“ aktivieren.',
+  ApiTargetBlockedMapError: () => 'Der Key ist auf bestimmte APIs beschränkt. Unter Anmeldedaten → Key → API-Einschränkungen ergänzen: <b>Maps JavaScript API, Geocoding API, Directions API, Places API (New)</b>.',
+  InvalidKeyMapError: () => 'Der API-Key ist ungültig – vermutlich nicht vollständig kopiert. In der Einrichtung neu einfügen (beginnt mit „AIza“).',
+  MissingKeyMapError: () => 'Es wurde kein API-Key übergeben. Bitte in der Einrichtung eintragen.',
+  BillingNotEnabledMapError: () => 'Für das Google-Cloud-Projekt ist keine <b>Abrechnung</b> aktiviert. Cloud Console → Abrechnung → Rechnungskonto verknüpfen.',
+  ExpiredKeyMapError: () => 'Der API-Key ist abgelaufen oder gelöscht. Neuen Key erstellen und in der Einrichtung eintragen.',
+  DeletedApiProjectMapError: () => 'Das Google-Cloud-Projekt des Keys wurde gelöscht. Neuen Key in einem aktiven Projekt erstellen.',
+};
+function showMapsError() {
+  const f = MAPS_FEHLER[mapsErrorCode];
+  const text = f ? f() : (location.protocol === 'file:'
+    ? 'Die Datei wurde direkt vom Computer geöffnet (file://). Ist dein Key auf Websites eingeschränkt, lädt die Karte nur online – Datei auf GitHub Pages hochladen und dort öffnen.'
+    : 'Google hat den Key abgelehnt. Häufigste Ursache: Diese Adresse ist nicht freigegeben. In der Cloud Console beim Key unter Website-Einschränkungen <b>' + esc(location.origin) + '/*</b> ergänzen. Außerdem prüfen: Maps JavaScript API aktiviert, Abrechnung aktiv.');
+  const html = '<div class="banner warn" id="mapsErrBox"><i class="ti ti-alert-triangle"></i><div><b>Google Maps konnte nicht geladen werden' + (mapsErrorCode ? ' (' + esc(mapsErrorCode) + ')' : '') + '.</b><div class="hint" style="margin-top:4px">' + text + '</div><div class="hint" style="margin-top:6px">Aktuelle Adresse: ' + esc(location.href.split('#')[0]) + '</div></div></div>';
+  $('tourBanner').innerHTML = html;
+  const se = $('setupMapsErr'); if (se) se.innerHTML = html;
+  setMapsBadge('err');
+}
+function setMapsBadge(state) {
+  const b = $('mapsBadge'), k = $('keyStatus');
+  const m = { ok:['Karte bereit','green'], wait:['Karte lädt…','gray'], err:['Maps-Fehler','red'], off:['Karte aus','gray'] }[state];
+  b.textContent = m[0];
+  b.style.background = state === 'ok' ? '' : state === 'err' ? '#FCEBEB' : 'var(--bg3)';
+  b.style.color = state === 'ok' ? '' : state === 'err' ? '#A32D2D' : 'var(--t2)';
+  if (k) { k.textContent = state === 'ok' ? 'verbunden' : state === 'err' ? 'Fehler' : settings.mapsKey ? 'gespeichert' : 'kein Key'; k.className = 'pill ' + m[1]; }
+}
+function initMap() {
+  if (!window.google?.maps) return;
+  $('mapPh').style.display = 'none';
+  gMap = new google.maps.Map($('googleMap'), {
+    center: homeOk() ? { lat:settings.home.lat, lng:settings.home.lng } : { lat:49.5897, lng:11.0078 },
+    zoom: 9, mapTypeControl:false, streetViewControl:false, fullscreenControl:true, clickableIcons:false, gestureHandling:'greedy',
+  });
+  gGeocoder = new google.maps.Geocoder();
+  gDirRenderer = new google.maps.DirectionsRenderer({ suppressMarkers:true, preserveViewport:true, polylineOptions:{ strokeColor:'#8FBF00', strokeWeight:5, strokeOpacity:.85 } });
+  gDirRenderer.setMap(gMap);
+  infoWin = new google.maps.InfoWindow({ maxWidth: 260 });
+  setMapsBadge('ok');
+  // Home ggf. nachträglich verorten
+  if (!homeOk() && (settings.home.ort || settings.home.strasse)) geocodeHome().then(() => { renderSetup(); renderBanner(); renderMarkers(); scheduleAutoCalc(true); });
+  renderMarkers();
+  scheduleAutoCalc(true);
+}
+
+function geocode(query) {
+  return new Promise(resolve => {
+    if (!gGeocoder) return resolve(null);
+    gGeocoder.geocode({ address: query, region: 'de' }, (r, s) => {
+      if (s === 'OK' && r && r[0]) {
+        const g = r[0], types = g.types || [];
+        const precise = ['street_address','premise','subpremise','establishment','point_of_interest','route'].some(x => types.includes(x));
+        resolve({ lat: g.geometry.location.lat(), lng: g.geometry.location.lng(), fmt: g.formatted_address, approx: !precise });
+      } else resolve(s === 'OVER_QUERY_LIMIT' ? 'retry' : null);
+    });
+  });
+}
+async function geocodeOrt(o) {
+  if (hasCoords(o)) return true;
+  const q = ortQuery(o) || o.label; if (!q) return false;
+  let r = await geocode(q);
+  if (r === 'retry') { await new Promise(x => setTimeout(x, 1200)); r = await geocode(q); }
+  if (!r || r === 'retry') { o.approx = 'fail'; saveOrte(); return false; }
+  Object.assign(o, r); saveOrte(); return true;
+}
+async function geocodeHome() {
+  const q = [settings.home.strasse, settings.home.ort].filter(Boolean).join(', ');
+  if (!q) return false;
+  const r = await geocode(q);
+  if (!r || r === 'retry') return false;
+  Object.assign(settings.home, r); saveSettings(); return true;
+}
+async function ensureCoords(list) {
+  let fail = [];
+  for (const o of list) { if (!hasCoords(o)) { const ok = await geocodeOrt(o); if (!ok) fail.push(o); } }
+  return fail;
+}
+
+const circleIcon = (color, stroke, scale) => ({ path: google.maps.SymbolPath.CIRCLE, fillColor: color, fillOpacity: 1, strokeColor: stroke, strokeWeight: 2, scale });
+let markerGen = 0;
+async function renderMarkers() {
+  if (!gMap) return;
+  const gen = ++markerGen;
+  const t = getTour();
+  if (t) {
+    const fail = await ensureCoords(t.stops.map(s => ortById(s.oid)).filter(Boolean));
+    if (gen !== markerGen) return;
+    if (fail.length) toast(fail.length + ' Ort(e) nicht gefunden – Schreibweise prüfen', true);
+  }
+  stopMarkers.forEach(m => m.setMap(null)); stopMarkers = [];
+  if (homeMarker) { homeMarker.setMap(null); homeMarker = null; }
+  const bounds = new google.maps.LatLngBounds(); let n = 0;
+  if (homeOk()) {
+    homeMarker = new google.maps.Marker({ position: { lat:settings.home.lat, lng:settings.home.lng }, map: gMap, title: 'Home', zIndex: 900,
+      icon: circleIcon('#1A1A1A', '#fff', 12), label: { text:'H', color:'#fff', fontSize:'11px', fontWeight:'700' } });
+    homeMarker.addListener('click', () => { infoWin.setContent('<div style="font-family:sans-serif"><b>Home</b><div style="font-size:11px;color:#5F5E5A">' + esc(settings.home.fmt) + '</div></div>'); infoWin.open({ anchor: homeMarker, map: gMap }); });
+    bounds.extend(homeMarker.getPosition()); n++;
+  }
+  if (t) {
+    t.stops.forEach((s, i) => {
+      const o = ortById(s.oid); if (!hasCoords(o)) return;
+      const late = tourCalc && tourCalc.rows[i] && tourCalc.rows[i].late > 0;
+      const m = new google.maps.Marker({ position: { lat:o.lat, lng:o.lng }, map: gMap, title: ortTitle(o), zIndex: 500 + i,
+        icon: circleIcon(late ? '#E8A33D' : '#8FBF00', late ? '#a86a12' : '#5a7a00', 13), label: { text: String(i+1), color:'#fff', fontSize:'11px', fontWeight:'700' } });
+      m.addListener('click', () => {
+        infoWin.setContent('<div style="font-family:sans-serif;min-width:170px"><b>' + (i+1) + '. ' + esc(ortTitle(o)) + '</b><div style="font-size:11px;color:#5F5E5A;margin-top:2px">' + esc(o.fmt || ortQuery(o)) + '</div>' + (o.notiz ? '<div style="font-size:11px;margin-top:4px">' + esc(o.notiz) + '</div>' : '') + (o.approx === true ? '<div style="font-size:11px;color:#854F0B;margin-top:4px">Nur Ortsmitte – keine genaue Adresse</div>' : '') + '</div>');
+        infoWin.open({ anchor: m, map: gMap });
+      });
+      stopMarkers.push(m); bounds.extend(m.getPosition()); n++;
+    });
+  }
+  renderTimeline();
+  if (n > 1) { gMap.fitBounds(bounds, 50); google.maps.event.addListenerOnce(gMap, 'idle', () => { if (gMap.getZoom() > 13) gMap.setZoom(13); }); }
+  else if (n === 1) { gMap.setCenter(bounds.getCenter()); gMap.setZoom(11); }
+}
+
+// ═══════════════════════════════════════════
+// 6. ROUTE & ZEITPLAN
+// ═══════════════════════════════════════════
+let tourCalc = null, autoTimer = null, calcRunning = false;
+const calcKey = t => JSON.stringify([t.start, t.datum, settings.rueckkehr, settings.puffer, settings.pauseAn, settings.pauseAb, settings.pauseMin, settings.aufenthalt, settings.home.lat, t.stops]);
+
+function invalidate() {
+  const t = getTour();
+  if (tourCalc && t && tourCalc.key !== calcKey(t)) {
+    // Fahrzeiten bleiben gültig, wenn nur Zeiten/Aufenthalte geändert wurden
+    const sameOrder = JSON.stringify(tourCalc.order) === JSON.stringify(t.stops.map(s => s.oid)) && tourCalc.home === settings.home.lat && tourCalc.ret === settings.rueckkehr;
+    if (sameOrder) { buildSchedule(t, tourCalc.legs, tourCalc.path); }
+    else tourCalc = null;
+  }
+  renderTimeline(); renderMarkers(); scheduleAutoCalc();
+}
+function scheduleAutoCalc(now) {
+  clearTimeout(autoTimer);
+  const t = getTour();
+  if (!gMap || !t || !t.stops.length || !homeOk() || (tourCalc && tourCalc.key === calcKey(t))) return;
+  autoTimer = setTimeout(() => computeRoute(false, true), now ? 50 : 900);
+}
+
+// Zeitbewusstes Einfügen: Termine bleiben in Uhrzeit-Reihenfolge, freie Stopps kommen dorthin,
+// wo sie am wenigsten Umweg kosten, ohne einen Termin zu verspäten (Schätzung über Luftlinie).
+function seqCost(home, seq, ret, startMin) {
+  let clock = startMin, km = 0, late = 0, prev = home;
+  for (const p of seq) {
+    const d = haversine(prev, p) * 1.35; km += d; clock += d / 55 * 60 * (1 + (+settings.puffer || 0) / 100);
+    if (p.s.termin) { const tm = toMin(p.s.termin); if (clock > tm) late += clock - tm; else clock = tm; }
+    clock += p.s.aufenthalt ?? p.aufenthalt ?? settings.aufenthalt; prev = p;
+  }
+  if (ret) km += haversine(prev, home) * 1.35;
+  return km + late * 20;
+}
+function cheapestInsertion(home, fixed, free, ret, startMin) {
+  const seq = [...fixed];
+  const remaining = [...free].sort((a, b) => haversine(home, b) - haversine(home, a));
+  for (const x of remaining) {
+    let best = 0, bestCost = Infinity;
+    for (let i = 0; i <= seq.length; i++) {
+      const c = seqCost(home, [...seq.slice(0, i), x, ...seq.slice(i)], ret, startMin);
+      if (c < bestCost) { bestCost = c; best = i; }
+    }
+    seq.splice(best, 0, x);
+  }
+  return seq;
+}
+
+async function computeRoute(optimize, silent) {
+  const t = getTour();
+  if (!t || !t.stops.length) { if (!silent) toast('Bitte zuerst Stopps hinzufügen', true); return; }
+  if (!gMap) { if (!silent) toast('Karte nicht geladen – API-Key in der Einrichtung prüfen', true); return; }
+  if (!homeOk()) { if (!silent) { toast('Bitte zuerst Home in der Einrichtung festlegen', true); showView('setup'); } return; }
+  if (calcRunning) return; calcRunning = true;
+  $('btnCalc').innerHTML = '<i class="ti ti-loader-2"></i>Berechne…';
+  try {
+    const fail = await ensureCoords(t.stops.map(s => ortById(s.oid)));
+    if (fail.length) { toast('Nicht gefunden: ' + fail.map(ortTitle).join(', '), true); return; }
+    if (t.stops.length > 23) { toast('Max. 23 Stopps je Route möglich', true); return; }
+    const home = { lat: settings.home.lat, lng: settings.home.lng };
+    const ret = settings.rueckkehr;
+    let stops = [...t.stops];
+    let useGoogleOpt = false;
+
+    if (optimize && stops.length > 1) {
+      const P = stops.map(s => ({ s, ...ortById(s.oid) }));
+      const fixed = P.filter(p => p.s.termin).sort((a, b) => toMin(a.s.termin) - toMin(b.s.termin));
+      const free  = P.filter(p => !p.s.termin);
+      if (fixed.length) {
+        stops = cheapestInsertion(home, fixed, free, ret, toMin(t.start || settings.start)).map(p => p.s);
+      } else {
+        useGoogleOpt = true;
+        if (!ret) { // offenes Ende: entferntesten Stopp als Ziel setzen
+          let far = 0; P.forEach((p, i) => { if (haversine(home, p) > haversine(home, P[far])) far = i; });
+          stops = [...stops.filter((_, i) => i !== far), stops[far]];
+        }
+      }
+    }
+
+    const pts = stops.map(s => { const o = ortById(s.oid); return { lat:o.lat, lng:o.lng }; });
+    const destination = ret ? home : pts[pts.length - 1];
+    const wpPts = ret ? pts : pts.slice(0, -1);
+    const req = { origin: home, destination, waypoints: wpPts.map(p => ({ location: p, stopover: true })),
+      optimizeWaypoints: useGoogleOpt && wpPts.length > 1, travelMode: google.maps.TravelMode.DRIVING, region: 'de' };
+
+    const res = await new Promise((resolve, reject) => new google.maps.DirectionsService().route(req, (r, s) => s === 'OK' ? resolve(r) : reject(s)));
+    const route = res.routes[0];
+    if (req.optimizeWaypoints) {
+      const wpStops = ret ? stops : stops.slice(0, -1);
+      const reordered = route.waypoint_order.map(i => wpStops[i]);
+      stops = ret ? reordered : [...reordered, stops[stops.length - 1]];
+    }
+    const orderChanged = JSON.stringify(stops.map(s => s.oid)) !== JSON.stringify(t.stops.map(s => s.oid));
+    t.stops = stops; saveTouren();
+    const legs = route.legs.map(l => ({ min: l.duration.value / 60, km: l.distance.value / 1000 }));
+    gDirRenderer.setDirections(res);
+    buildSchedule(t, legs, route.overview_path);
+    renderMarkers();
+    if (optimize) toast(orderChanged ? 'Reihenfolge optimiert' : 'Reihenfolge war bereits optimal');
+    if (settings.sugAn && settings.modus === 'route' && !sugResults.length) searchSuggestions();
+  } catch(e) {
+    console.warn(e);
+    toast('Route nicht berechenbar: ' + (typeof e === 'string' ? e : e.message || e), true);
+  } finally {
+    calcRunning = false; $('btnCalc').innerHTML = '<i class="ti ti-refresh"></i>Zeiten berechnen';
+  }
+}
+
+function buildSchedule(t, legs, path) {
+  let clock = toMin(t.start || settings.start);
+  const pauseAb = toMin(settings.pauseAb); let pauseDone = !settings.pauseAn;
+  const rows = t.stops.map((s, i) => {
+    const o = ortById(s.oid);
+    const drive = Math.ceil(legs[i].min * (1 + (+settings.puffer || 0) / 100));
+    const arrive = clock + drive;
+    let begin = arrive, wait = 0, late = 0;
+    if (s.termin) { const tm = toMin(s.termin); if (arrive < tm) { wait = tm - arrive; begin = tm; } else late = arrive - tm; }
+    const stay = s.aufenthalt ?? o?.aufenthalt ?? settings.aufenthalt;
+    let depart = begin + stay, pause = false;
+    if (!pauseDone && depart >= pauseAb && i < t.stops.length - 1) { pause = true; pauseDone = true; depart += +settings.pauseMin; }
+    clock = depart;
+    return { drive, km: legs[i].km, arrive, begin, wait, late, stay, depart, pause };
+  });
+  let back = null, backLeg = null;
+  if (settings.rueckkehr && legs.length > t.stops.length) {
+    const l = legs[legs.length - 1]; const drive = Math.ceil(l.min * (1 + (+settings.puffer || 0) / 100));
+    backLeg = { drive, km: l.km }; back = clock + drive;
+  }
+  const totalKm = legs.reduce((a, l) => a + l.km, 0);
+  const totalDrive = rows.reduce((a, r) => a + r.drive, 0) + (backLeg ? backLeg.drive : 0);
+  tourCalc = { key: calcKey(t), order: t.stops.map(s => s.oid), home: settings.home.lat, ret: settings.rueckkehr,
+    legs, path, rows, back, backLeg, totalKm, totalDrive, end: back ?? clock };
+  renderTimeline();
+}
+
+// ═══════════════════════════════════════════
+// 7. RENDER TOUR
+// ═══════════════════════════════════════════
+function renderTour() {
+  if (!getTour()) { if (touren.length) aktiveTourId = touren[touren.length-1].id; else { newTour(true); return; } }
+  const t = getTour();
+  renderTourSelect();
+  $('tourDate').value = t.datum; $('tourStart').value = t.start || settings.start; $('tourName').value = t.name || '';
+  renderDatalist(); renderBanner(); renderTimeline(); renderMarkers(); renderSugPanel();
+  if (gDirRenderer && !tourCalc) gDirRenderer.set('directions', null);
+}
+function renderTourSelect() {
+  const sorted = [...touren].sort((a, b) => b.datum.localeCompare(a.datum));
+  $('tourSelect').innerHTML = sorted.map(t => '<option value="' + t.id + '"' + (t.id === aktiveTourId ? ' selected' : '') + '>' +
+    esc(dateLabel(t.datum) + (t.name ? ' – ' + t.name : '') + ' · ' + t.stops.length + ' Stopps') + '</option>').join('');
+}
+function renderDatalist() {
+  datalistMap = {};
+  $('orteDatalist').innerHTML = orte.filter(o => !o.temp).map(o => {
+    let key = ortTitle(o) + (o.label && o.ort ? ' – ' + o.ort : '');
+    while (datalistMap[key]) key += ' ';
+    datalistMap[key] = o.id; return '<option value="' + esc(key) + '">';
+  }).join('');
+}
+function renderBanner() {
+  if (mapsErrorCode || $('setupMapsErr')?.innerHTML) { showMapsError(); return; }
+  const b = [];
+  if (!settings.mapsKey) b.push('<div class="banner warn"><i class="ti ti-key"></i><div><b>Google-Maps-Key fehlt.</b><div class="hint">Ohne Key kannst du Stopps sammeln, aber keine Route und keine Zeiten berechnen. <span class="link" onclick="showView(\'setup\')">Jetzt einrichten</span></div></div></div>');
+  else if (!homeOk()) b.push('<div class="banner warn"><i class="ti ti-home"></i><div><b>Startpunkt fehlt.</b><div class="hint">Lege dein Home in der <span class="link" onclick="showView(\'setup\')">Einrichtung</span> fest – von dort starten alle Touren.</div></div></div>');
+  $('tourBanner').innerHTML = b.join('');
+}
+function renderTimeline() {
+  const t = getTour(); if (!t) return;
+  const c = tourCalc && tourCalc.key === calcKey(t) ? tourCalc : null;
+  renderTourSelect();
+  $('stopCount').textContent = t.stops.length + (t.stops.length === 1 ? ' Stopp' : ' Stopps');
+  $('btnCalc').classList.toggle('pulse', !c && t.stops.length > 0 && !!gMap);
+  // KPIs
+  const endWarn = c && c.end > toMin(settings.ende);
+  $('kpis').innerHTML = [
+    ['Stopps', t.stops.length],
+    ['Strecke', c ? kmTxt(c.totalKm) : '–'],
+    ['Fahrzeit', c ? durTxt(c.totalDrive) : '–'],
+    [settings.rueckkehr ? 'Zurück' : 'Ende', c ? '<span style="color:' + (endWarn ? '#A32D2D' : 'inherit') + '">' + fromMin(c.end) + '</span>' : '–'],
+  ].map(k => '<div class="kpi"><div class="l">' + k[0] + '</div><div class="v">' + k[1] + '</div></div>').join('');
+
+  const h = settings.home;
+  let html = '<div class="tl-row home"><div class="tl-num"><i class="ti ti-home"></i></div><div><div class="tl-title">Start · Home</div><div class="tl-sub">' + esc(h.fmt || [h.strasse, h.ort].filter(Boolean).join(', ') || 'Noch nicht festgelegt') + '</div></div><div class="tl-time">' + esc(t.start || settings.start) + '<small>Abfahrt</small></div></div>';
+  if (!t.stops.length) html += '<div class="tl-empty"><i class="ti ti-map-pin-plus" style="font-size:22px;display:block;margin-bottom:6px"></i>Noch keine Stopps. Ort oder Adresse oben eingeben.</div>';
+  t.stops.forEach((s, i) => {
+    const o = ortById(s.oid); const r = c ? c.rows[i] : null;
+    if (r) html += '<div class="tl-leg"><i class="ti ti-car"></i> ' + durTxt(r.drive) + ' · ' + kmTxt(r.km) + '</div>';
+    else html += '<div class="tl-leg">&nbsp;</div>';
+    const pills = [];
+    if (o?.approx === true) pills.push('<span class="pill gray" title="Nur Ort angegeben – Ziel ist die Ortsmitte">nur Ort</span>');
+    if (o?.approx === 'fail') pills.push('<span class="pill red">nicht gefunden</span>');
+    if (o?.gid) pills.push('<span class="pill blue">Vorschlag</span>');
+    if (r && r.wait > 0) pills.push('<span class="pill blue">' + r.wait + ' min Wartezeit</span>');
+    if (r && r.late > 0) pills.push('<span class="pill red">' + r.late + ' min zu spät</span>');
+    const own = s.aufenthalt !== null && s.aufenthalt !== undefined && s.aufenthalt !== '';
+    const ortStay = o?.aufenthalt !== null && o?.aufenthalt !== undefined;
+    const base = ortStay ? o.aufenthalt : settings.aufenthalt;
+    html += '<div class="tl-row stop" draggable="true" ondragstart="onDragStart(event,' + i + ')" ondragover="onDragOver(event,this)" ondragleave="onDragLeave(this)" ondrop="onDrop(event,' + i + ')">' +
+      '<div class="tl-num" style="cursor:grab;' + (r && r.late ? 'background:#E8A33D' : '') + '" title="Ziehen zum Sortieren">' + (i+1) + '</div>' +
+      '<div><div class="tl-title">' + esc(ortTitle(o)) + '</div>' + (ortSub(o) ? '<div class="tl-sub">' + esc(ortSub(o)) + '</div>' : '') +
+      (o?.notiz ? '<div class="tl-sub"><i class="ti ti-note"></i> ' + esc(o.notiz) + '</div>' : '') +
+      (pills.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">' + pills.join('') + '</div>' : '') +
+      '<div class="tl-ctrl"><label><i class="ti ti-clock"></i>Termin <input type="time" value="' + esc(s.termin) + '" onchange="setStop(' + i + ',\'termin\',this.value)"></label>' +
+      '<label class="stay' + (own ? ' own' : '') + '" title="Leer lassen = ' + (ortStay ? 'Wert des Ortes' : 'Standard') + '">Aufenthalt <input type="number" min="0" step="5" list="stayPresets" placeholder="' + base + '" value="' + (own ? s.aufenthalt : '') + '" onchange="setStop(' + i + ',\'aufenthalt\',this.value)"> min</label>' +
+      (own ? '<span class="pill green">individuell</span>' +
+        '<button class="btn icon sm" onclick="setStop(' + i + ',\'aufenthalt\',\'\')" title="Zurück auf ' + (ortStay ? 'Ort-Wert' : 'Standard') + ' (' + base + ' min)"><i class="ti ti-arrow-back-up"></i></button>' +
+        (o && !o.temp ? '<button class="btn icon sm" onclick="saveStayToOrt(' + i + ')" title="' + s.aufenthalt + ' min dauerhaft für diesen Ort merken"><i class="ti ti-pin"></i></button>' : '')
+        : '<span class="base">' + (ortStay ? 'Ort-Wert' : 'Standard') + ' ' + base + ' min</span>') +
+      '<span class="sp"></span>' +
+      '<button class="btn icon sm" onclick="moveStop(' + i + ',-1)" title="Nach oben"' + (i === 0 ? ' disabled' : '') + '><i class="ti ti-chevron-up"></i></button>' +
+      '<button class="btn icon sm" onclick="moveStop(' + i + ',1)" title="Nach unten"' + (i === t.stops.length-1 ? ' disabled' : '') + '><i class="ti ti-chevron-down"></i></button>' +
+      '<button class="btn icon sm danger" onclick="removeStop(' + i + ')" title="Entfernen"><i class="ti ti-x"></i></button></div></div>' +
+      '<div class="tl-time">' + (r ? fromMin(r.begin) + '<small>' + (r.wait ? 'an ' + fromMin(r.arrive) + ' · ' : '') + 'bis ' + fromMin(r.begin + r.stay) + '</small>' : (s.termin ? esc(s.termin) + '<small>Termin</small>' : '–')) + '</div></div>';
+    if (r && r.pause) html += '<div class="tl-pause"><i class="ti ti-coffee"></i> Mittagspause ' + settings.pauseMin + ' min (' + fromMin(r.begin + r.stay) + '–' + fromMin(r.depart) + ')</div>';
+  });
+  if (t.stops.length && settings.rueckkehr) {
+    html += '<div class="tl-leg">' + (c && c.backLeg ? '<i class="ti ti-car"></i> ' + durTxt(c.backLeg.drive) + ' · ' + kmTxt(c.backLeg.km) : '&nbsp;') + '</div>';
+    html += '<div class="tl-row home"><div class="tl-num"><i class="ti ti-home"></i></div><div><div class="tl-title">Rückkehr · Home</div>' +
+      (c && c.end > toMin(settings.ende) ? '<div style="margin-top:4px"><span class="pill red">nach Arbeitsende ' + esc(settings.ende) + '</span></div>' : '') +
+      '</div><div class="tl-time">' + (c ? fromMin(c.back) + '<small>Ankunft</small>' : '–') + '</div></div>';
+  }
+  if (!c && t.stops.length) html += '<div class="hint" style="padding-top:6px">' + (gMap ? (homeOk() ? 'Zeiten werden berechnet…' : 'Home festlegen, um Zeiten zu berechnen.') : 'Für Fahrzeiten wird die Karte benötigt.') + '</div>';
+  $('timeline').innerHTML = html;
+  $('printHead').innerHTML = '<h2 style="font-size:18px;font-weight:600">Tour ' + esc(dateLabel(t.datum)) + (t.name ? ' – ' + esc(t.name) : '') + '</h2>';
+  $('navLinks').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════
+// 8. EXPORT: NAVIGATION, TEXT
+// ═══════════════════════════════════════════
+function openNavigation() {
+  const t = getTour(); if (!t || !t.stops.length) return toast('Keine Stopps vorhanden', true);
+  const h = settings.home;
+  const homeP = homeOk() ? (h.fmt || h.lat + ',' + h.lng) : null;
+  const pts = t.stops.map(s => ortById(s.oid)).map(o => o.fmt || ortQuery(o) || (hasCoords(o) ? o.lat + ',' + o.lng : ''));
+  const nodes = [...(homeP ? [homeP] : []), ...pts, ...(homeP && settings.rueckkehr ? [homeP] : [])];
+  // Google Maps erlaubt per Link max. 9 Zwischenziele → in Etappen teilen
+  const links = []; let i = 0;
+  while (i < nodes.length - 1) {
+    const seg = nodes.slice(i, i + 11);
+    const url = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(seg[0]) +
+      '&destination=' + encodeURIComponent(seg[seg.length-1]) + (seg.length > 2 ? '&waypoints=' + seg.slice(1, -1).map(encodeURIComponent).join('%7C') : '');
+    links.push(url); i += seg.length - 1;
+  }
+  if (links.length === 1) { window.open(links[0], '_blank'); return; }
+  const nl = $('navLinks');
+  nl.innerHTML = '<span class="hint">Google Maps erlaubt max. 9 Zwischenziele pro Link – Tour in Etappen:</span><br>' + links.map((u, k) => '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(u) + '"><i class="ti ti-navigation"></i>Etappe ' + (k+1) + '</a>').join('');
+  nl.style.display = 'block';
+}
+function tourText() {
+  const t = getTour(); const c = tourCalc && tourCalc.key === calcKey(t) ? tourCalc : null;
+  const L = ['Tour ' + dateLabel(t.datum) + (t.name ? ' – ' + t.name : ''), ''];
+  L.push((t.start || settings.start) + '  Abfahrt Home' + (settings.home.fmt ? ' (' + settings.home.fmt + ')' : ''));
+  t.stops.forEach((s, i) => {
+    const o = ortById(s.oid), r = c && c.rows[i];
+    if (r) L.push('        ↓ ' + durTxt(r.drive) + ', ' + kmTxt(r.km));
+    L.push((r ? fromMin(r.begin) + '–' + fromMin(r.begin + r.stay) : (s.termin || '     ')) + '  ' + (i+1) + '. ' + ortTitle(o) + (ortSub(o) ? ' – ' + ortSub(o) : '') + (s.termin ? '  [Termin ' + s.termin + ']' : '') + (r ? '  (' + r.stay + ' min)' : '') + (o.notiz ? '  (' + o.notiz + ')' : ''));
+    if (r && r.pause) L.push('        Mittagspause ' + settings.pauseMin + ' min');
+  });
+  if (c && c.back !== null) { L.push('        ↓ ' + durTxt(c.backLeg.drive) + ', ' + kmTxt(c.backLeg.km)); L.push(fromMin(c.back) + '  Ankunft Home'); }
+  if (c) { L.push(''); L.push('Gesamt: ' + kmTxt(c.totalKm) + ', Fahrzeit ' + durTxt(c.totalDrive)); }
+  return L.join('\n');
+}
+// ═══ Kalenderexport (iCalendar / Outlook) ═══
+function toggleIcs() {
+  const t = getTour(); if (!t || !t.stops.length) return toast('Keine Stopps vorhanden', true);
+  const b = $('icsBox'); b.style.display = b.style.display === 'block' ? 'none' : 'block';
+}
+function icsEsc(v) { return String(v ?? '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsFold(line) {
+  // Zeilen > 75 Bytes umbrechen (RFC 5545), UTF-8-sicher
+  const enc = new TextEncoder(); if (enc.encode(line).length <= 75) return line;
+  const out = []; let cur = '';
+  for (const ch of line) { if (enc.encode(cur + ch).length > (out.length ? 74 : 75)) { out.push(cur); cur = ''; } cur += ch; }
+  out.push(cur); return out.join('\r\n ');
+}
+function icsDate(datum, min) {
+  const [y, m, d] = datum.split('-').map(Number);
+  const dt = new Date(y, m - 1, d, 0, Math.round(min));
+  const p = n => String(n).padStart(2, '0');
+  return dt.getFullYear() + p(dt.getMonth() + 1) + p(dt.getDate()) + 'T' + p(dt.getHours()) + p(dt.getMinutes()) + '00';
+}
+function exportIcs() {
+  const t = getTour(); if (!t || !t.stops.length) return toast('Keine Stopps vorhanden', true);
+  const c = tourCalc && tourCalc.key === calcKey(t) ? tourCalc : null;
+  if (!c) { toast('Bitte zuerst die Zeiten berechnen lassen', true); computeRoute(false); return; }
+  const opt = id => $(id).checked;
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const TZ = 'Europe/Berlin';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FieldBase Light//Tourplanung//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE', 'TZID:' + TZ,
+    'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:MESZ', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+    'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:MEZ', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+    'END:VTIMEZONE'];
+  let n = 0;
+  const ev = (uidPart, start, end, summary, o) => {
+    n++;
+    L.push('BEGIN:VEVENT', 'UID:' + t.id + '-' + uidPart + '@fieldbase-light', 'DTSTAMP:' + stamp,
+      'DTSTART;TZID=' + TZ + ':' + icsDate(t.datum, start), 'DTEND;TZID=' + TZ + ':' + icsDate(t.datum, end),
+      'SUMMARY:' + icsEsc(summary));
+    if (o.location) L.push('LOCATION:' + icsEsc(o.location));
+    if (o.desc) L.push('DESCRIPTION:' + icsEsc(o.desc));
+    if (o.geo) L.push('GEO:' + o.geo.lat.toFixed(6) + ';' + o.geo.lng.toFixed(6));
+    L.push('TRANSP:OPAQUE', 'CATEGORIES:' + icsEsc(o.cat || 'Tour'), 'X-MICROSOFT-CDO-BUSYSTATUS:' + (o.busy || 'BUSY'));
+    if (o.alarm) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(summary), 'TRIGGER:-PT15M', 'END:VALARM');
+    L.push('END:VEVENT');
+  };
+  const titel = 'Tour ' + dateLabel(t.datum) + (t.name ? ' – ' + t.name : '');
+  t.stops.forEach((s, i) => {
+    const o = ortById(s.oid), r = c.rows[i];
+    const addr = o.fmt || ortQuery(o);
+    if (opt('icsDrive') && r.drive > 0) {
+      const von = i === 0 ? 'Home' : ortTitle(ortById(t.stops[i - 1].oid));
+      ev('fahrt-' + i, r.arrive - r.drive, r.arrive, 'Fahrt → ' + ortTitle(o) + ' (' + durTxt(r.drive) + ', ' + kmTxt(r.km) + ')',
+        { desc: 'Von: ' + von + '\nNach: ' + addr, cat: 'Fahrt' });
+    }
+    if (opt('icsVisits')) {
+      const maps = hasCoords(o) ? 'https://www.google.com/maps/dir/?api=1&destination=' + o.lat.toFixed(6) + ',' + o.lng.toFixed(6) : '';
+      const desc = [ 'Stopp ' + (i + 1) + ' von ' + t.stops.length + ' · ' + titel,
+        s.termin ? 'Fester Termin: ' + s.termin + ' Uhr' : '',
+        r.wait ? 'Ankunft ca. ' + fromMin(r.arrive) + ' (' + r.wait + ' min Puffer)' : '',
+        r.late ? 'Achtung: voraussichtlich ' + r.late + ' min zu spät' : '',
+        'Aufenthalt: ' + r.stay + ' min', o.notiz ? 'Notiz: ' + o.notiz : '', maps ? 'Navigation: ' + maps : '' ].filter(Boolean).join('\n');
+      ev(s.oid, r.begin, r.begin + r.stay, (i + 1) + '. ' + ortTitle(o), { location: addr, desc, geo: hasCoords(o) ? o : null, cat: 'Kundenbesuch', alarm: opt('icsAlarm') });
+    }
+    if (opt('icsPause') && r.pause) ev('pause', r.begin + r.stay, r.depart, 'Mittagspause', { cat: 'Pause' });
+  });
+  if (opt('icsDrive') && c.backLeg) ev('fahrt-heim', c.back - c.backLeg.drive, c.back, 'Rückfahrt Home (' + durTxt(c.backLeg.drive) + ', ' + kmTxt(c.backLeg.km) + ')', { location: settings.home.fmt, cat: 'Fahrt' });
+  if (opt('icsTour')) {
+    const [y, m, d] = t.datum.split('-'); const next = new Date(+y, +m - 1, +d + 1);
+    n++;
+    L.push('BEGIN:VEVENT', 'UID:' + t.id + '-gesamt@fieldbase-light', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + y + m + d,
+      'DTEND;VALUE=DATE:' + next.getFullYear() + String(next.getMonth() + 1).padStart(2, '0') + String(next.getDate()).padStart(2, '0'),
+      'SUMMARY:' + icsEsc(titel + ' · ' + t.stops.length + ' Stopps · ' + kmTxt(c.totalKm)), 'DESCRIPTION:' + icsEsc(tourText()),
+      'TRANSP:TRANSPARENT', 'X-MICROSOFT-CDO-BUSYSTATUS:FREE', 'CATEGORIES:Tour', 'END:VEVENT');
+  }
+  if (!n) return toast('Bitte mindestens eine Option wählen', true);
+  L.push('END:VCALENDAR');
+  const blob = new Blob([L.map(icsFold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'Tour-' + t.datum + (t.name ? '-' + t.name.replace(/[^A-Za-z0-9ÄÖÜäöüß _-]/g, '').trim().replace(/\s+/g, '-') : '') + '.ics';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  toast(n + ' Kalendereinträge exportiert');
+}
+
+async function copyTourText() {
+  const t = getTour(); if (!t || !t.stops.length) return toast('Keine Stopps vorhanden', true);
+  try { await navigator.clipboard.writeText(tourText()); toast('Tourplan kopiert'); }
+  catch(e) { const ta = document.createElement('textarea'); ta.value = tourText(); document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Tourplan kopiert'); }
+}
+
+// ═══════════════════════════════════════════
+// 9. KUNDENVORSCHLÄGE (Google Places)
+// ═══════════════════════════════════════════
+let sugResults = [], sugRunning = false;
+
+function toggleSuggestions() {
+  settings.sugAn = !settings.sugAn; saveSettings();
+  renderSugPanel();
+  if (settings.sugAn && !sugResults.length) searchSuggestions();
+}
+function renderSugPanel() {
+  $('sugToggle').classList.toggle('on', settings.sugAn);
+  $('sugCard').style.display = settings.sugAn ? 'block' : 'none';
+  $('sugLegend').style.display = settings.sugAn ? 'inline' : 'none';
+  sugMarkers.forEach(m => m.setMap(settings.sugAn ? gMap : null));
+  const typs = settings.typen.map(x => TYP_LABEL[x] || x).concat(settings.begriffe.map(b => '„' + b + '“'));
+  const modus = { stopps:'um jeden Stopp', route:'entlang der Route', home:'um Home' }[settings.modus];
+  $('sugInfo').innerHTML = esc(settings.radius + ' km ' + modus) + ' · ' + (typs.length ? esc(typs.join(', ')) : '<span style="color:#A32D2D">keine Branchen gewählt</span>') + ' · <span class="link" onclick="showView(\'setup\')">ändern</span>';
+  renderSugList();
+}
+function searchCenters() {
+  const t = getTour(); const pts = [];
+  const r = settings.radius;
+  if (settings.modus === 'home') { if (homeOk()) pts.push({ lat:settings.home.lat, lng:settings.home.lng, ref:'Home' }); return pts; }
+  if (settings.modus === 'route' && tourCalc && tourCalc.path) {
+    // Punkte entlang der Route im Abstand ~1,6 × Radius
+    const path = tourCalc.path.map(p => ({ lat:p.lat(), lng:p.lng() }));
+    let acc = 0; const step = Math.max(2, r * 1.6);
+    pts.push({ ...path[0], ref:'Route' });
+    for (let i = 1; i < path.length; i++) { acc += haversine(path[i-1], path[i]); if (acc >= step) { pts.push({ ...path[i], ref:'Route' }); acc = 0; } }
+    return pts.slice(0, 15);
+  }
+  t.stops.forEach((s, i) => { const o = ortById(s.oid); if (hasCoords(o)) pts.push({ lat:o.lat, lng:o.lng, ref:(i+1) + '. ' + ortTitle(o) }); });
+  return pts.slice(0, 15);
+}
+async function searchSuggestions() {
+  if (!gMap) return toast('Karte nicht geladen', true);
+  if (sugRunning) return;
+  if (!settings.typen.length && !settings.begriffe.length) return toast('Bitte Branchen in der Einrichtung wählen', true);
+  const t = getTour();
+  if (settings.modus !== 'home') await ensureCoords(t.stops.map(s => ortById(s.oid)));
+  if (settings.modus === 'route' && !(tourCalc && tourCalc.path)) {
+    if (t.stops.length) { await computeRoute(false, true); return; } // computeRoute startet die Suche danach selbst
+  }
+  const centers = searchCenters();
+  if (!centers.length) { $('sugList').innerHTML = '<div class="hint" style="padding:10px 0">' + (settings.modus === 'home' ? 'Home ist noch nicht festgelegt.' : 'Zuerst Stopps zur Tour hinzufügen.') + '</div>'; return; }
+  sugRunning = true;
+  $('sugList').innerHTML = '<div class="hint" style="padding:10px 0"><i class="ti ti-loader-2"></i> Suche an ' + centers.length + ' Punkt(en)…</div>';
+  const fields = ['id','displayName','formattedAddress','location','types','businessStatus','primaryTypeDisplayName','googleMapsURI'];
+  if (settings.rating) fields.push('rating','userRatingCount');
+  const radiusM = Math.min(50000, settings.radius * 1000);
+  const found = new Map();
+  const add = (p, c) => {
+    if (!p.location || p.businessStatus === 'CLOSED_PERMANENTLY' || settings.ignoriert.includes(p.id)) return;
+    const pos = { lat:p.location.lat(), lng:p.location.lng() };
+    const dist = haversine(c, pos);
+    if (dist > settings.radius * 1.05) return;
+    const prev = found.get(p.id);
+    if (!prev || prev.dist > dist) found.set(p.id, { id:p.id, name:p.displayName || '', addr:p.formattedAddress || '', pos, dist, ref:c.ref,
+      typ: p.primaryTypeDisplayName || (p.types || []).map(x => TYP_LABEL[x]).find(Boolean) || '', rating:p.rating, cnt:p.userRatingCount, url:p.googleMapsURI });
+  };
+  try {
+    const { Place, SearchNearbyRankPreference } = await google.maps.importLibrary('places');
+    let badTypes = new Set();
+    for (const c of centers) {
+      const center = { lat:c.lat, lng:c.lng };
+      if (settings.typen.length) {
+        const base = { fields, locationRestriction:{ center, radius: radiusM }, maxResultCount: +settings.max, rankPreference: SearchNearbyRankPreference.DISTANCE, language:'de' };
+        try {
+          const { places } = await Place.searchNearby({ ...base, includedTypes: settings.typen.filter(x => !badTypes.has(x)) });
+          places.forEach(p => add(p, c));
+        } catch(e) {
+          // Fallback: einzeln abfragen und ungültige Typen überspringen
+          for (const typ of settings.typen) {
+            if (badTypes.has(typ)) continue;
+            try { const { places } = await Place.searchNearby({ ...base, includedTypes:[typ] }); places.forEach(p => add(p, c)); }
+            catch(e2) { badTypes.add(typ); console.warn('Places-Typ übersprungen:', typ, e2); }
+          }
+        }
+      }
+      for (const term of settings.begriffe) {
+        try {
+          const { places } = await Place.searchByText({ textQuery: term, fields, locationBias:{ center, radius: radiusM }, maxResultCount: +settings.max, language:'de' });
+          places.forEach(p => add(p, c));
+        } catch(e) { console.warn('Textsuche Fehler:', term, e); }
+      }
+    }
+    if (badTypes.size === settings.typen.length && settings.typen.length) toast('Places API (New) nicht freigeschaltet? Branchen-Suche fehlgeschlagen', true);
+  } catch(e) {
+    console.warn(e); toast('Vorschläge nicht ladbar – Places API (New) im Key aktivieren', true);
+  }
+  // bereits gespeicherte Orte herausfiltern
+  const known = orte.map(o => o.gid).filter(Boolean);
+  const knownNames = orte.map(o => (o.label || '').toLowerCase()).filter(n => n.length > 3);
+  sugResults = [...found.values()].filter(s => !known.includes(s.id) && !knownNames.includes(s.name.toLowerCase()))
+    .sort((a, b) => a.ref.localeCompare(b.ref, 'de', { numeric:true }) || a.dist - b.dist);
+  sugRunning = false;
+  renderSugList();
+}
+function renderSugList() {
+  sugMarkers.forEach(m => m.setMap(null)); sugMarkers = [];
+  $('sugCount').textContent = sugResults.length;
+  if (!sugResults.length) { if (!sugRunning) $('sugList').innerHTML = '<div class="hint" style="padding:10px 0">Noch keine Vorschläge. „Suchen“ starten.</div>'; return; }
+  let lastRef = null;
+  $('sugList').innerHTML = sugResults.map((s, i) => {
+    const grp = s.ref !== lastRef ? '<div class="sug-grp">Nähe ' + esc(s.ref) + '</div>' : ''; lastRef = s.ref;
+    return grp + '<div class="sug" onclick="focusSug(' + i + ')"><span class="dot" style="background:var(--red)"></span><div class="info"><div class="n">' + esc(s.name) + '</div><div class="a">' +
+      esc([s.typ, kmTxt(s.dist), s.addr].filter(Boolean).join(' · ')) + (s.rating ? ' · ★ ' + s.rating.toLocaleString('de-DE') + (s.cnt ? ' (' + s.cnt + ')' : '') : '') + '</div></div>' +
+      '<button class="btn sm" onclick="event.stopPropagation();addSugToTour(' + i + ')" title="Zur Tour hinzufügen"><i class="ti ti-plus"></i>Tour</button>' +
+      '<button class="btn sm icon" onclick="event.stopPropagation();ignoreSug(' + i + ')" title="Nicht mehr vorschlagen"><i class="ti ti-eye-off"></i></button></div>';
+  }).join('');
+  if (!gMap) return;
+  sugResults.forEach((s, i) => {
+    const m = new google.maps.Marker({ position: s.pos, map: settings.sugAn ? gMap : null, title: s.name, zIndex: 100, icon: circleIcon('#E24B4A', '#b03030', 8) });
+    m.addListener('click', () => focusSug(i, true));
+    sugMarkers.push(m);
+  });
+}
+function focusSug(i, fromMap) {
+  const s = sugResults[i]; const m = sugMarkers[i]; if (!s || !m) return;
+  infoWin.setContent('<div style="font-family:sans-serif;min-width:190px"><b>' + esc(s.name) + '</b><div style="font-size:11px;color:#5F5E5A;margin:3px 0">' + esc(s.typ) + '</div><div style="font-size:11px;color:#5F5E5A">' + esc(s.addr) + '</div>' +
+    (s.rating ? '<div style="font-size:11px;margin-top:3px">★ ' + s.rating + '</div>' : '') +
+    '<div style="display:flex;gap:6px;margin-top:8px"><button onclick="addSugToTour(' + i + ')" style="flex:1;padding:5px;background:#8FBF00;color:#fff;border:0;border-radius:4px;cursor:pointer;font-weight:600">+ Zur Tour</button>' +
+    (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener" style="padding:5px 8px;border:1px solid #ccc;border-radius:4px;font-size:12px;color:#333;text-decoration:none">Maps</a>' : '') + '</div></div>');
+  infoWin.open({ anchor: m, map: gMap });
+  if (!fromMap) gMap.panTo(s.pos);
+}
+function addSugToTour(i) {
+  const s = sugResults[i]; if (!s) return;
+  const o = createOrt({ label: s.name, ort: s.addr, fmt: s.addr, lat: s.pos.lat, lng: s.pos.lng, approx: false, gid: s.id }, !$('addRemember').checked);
+  // nach dem nächstgelegenen Stopp einfügen
+  const t = getTour(); let best = -1, bestD = Infinity;
+  t.stops.forEach((st, k) => { const so = ortById(st.oid); if (hasCoords(so)) { const d = haversine(so, s.pos); if (d < bestD) { bestD = d; best = k; } } });
+  addStop(o.id, best >= 0 ? best : undefined);
+  sugResults.splice(i, 1); renderSugList(); infoWin?.close();
+  toast(s.name + ' zur Tour hinzugefügt');
+}
+function ignoreSug(i) {
+  const s = sugResults[i]; if (!s) return;
+  settings.ignoriert.push(s.id); saveSettings(); sugResults.splice(i, 1); renderSugList(); renderSetup();
+}
+
+// ═══════════════════════════════════════════
+// 10. ORTE-VERWALTUNG
+// ═══════════════════════════════════════════
+let editOrtId = null;
+function saveOrtForm() {
+  const d = { label: $('oLabel').value.trim(), strasse: $('oStrasse').value.trim(), ort: $('oOrt').value.trim(), notiz: $('oNotiz').value.trim(),
+    aufenthalt: $('oStay').value === '' ? null : +$('oStay').value };
+  if (!d.ort && !d.strasse) return toast('Bitte mindestens einen Ort angeben', true);
+  if (editOrtId) {
+    const o = ortById(editOrtId);
+    const addrChanged = o.strasse !== d.strasse || o.ort !== d.ort;
+    Object.assign(o, d); if (addrChanged) { o.lat = o.lng = null; o.fmt = ''; o.approx = null; o.gid = null; }
+    o.temp = false;
+  } else createOrt(d);
+  saveOrte(); resetOrtForm(); renderOrte(); renderDatalist(); invalidate();
+  if (gMap) geocodeAll(true);
+  toast('Ort gespeichert');
+}
+function resetOrtForm() { editOrtId = null; ['oLabel','oStrasse','oOrt','oNotiz','oStay'].forEach(id => $(id).value = ''); $('ortFormTitle').textContent = 'Ort hinzufügen'; }
+function editOrt(id) {
+  const o = ortById(id); if (!o) return; editOrtId = id;
+  $('oLabel').value = o.label; $('oStrasse').value = o.strasse; $('oOrt').value = o.ort; $('oNotiz').value = o.notiz || ''; $('oStay').value = o.aufenthalt ?? '';
+  $('ortFormTitle').textContent = 'Ort bearbeiten'; window.scrollTo({ top:0, behavior:'smooth' }); $('main').scrollTo({ top:0, behavior:'smooth' });
+}
+function deleteOrt(id) {
+  const used = touren.filter(t => t.stops.some(s => s.oid === id)).length;
+  if (!confirm(used ? 'Dieser Ort ist in ' + used + ' Tour(en) eingeplant und wird dort entfernt. Löschen?' : 'Ort löschen?')) return;
+  orte = orte.filter(o => o.id !== id); touren.forEach(t => t.stops = t.stops.filter(s => s.oid !== id));
+  saveOrte(); saveTouren(); renderOrte(); renderDatalist(); tourCalc = null; renderTimeline(); renderMarkers();
+}
+function ortToTour(id) { addStop(id); toast('Zur aktuellen Tour hinzugefügt'); }
+function importOrte() {
+  const lines = $('importInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+  let n = 0; lines.forEach(l => { const d = parseLine(l); if (d) { createOrt(d); n++; } });
+  $('importInput').value = ''; renderOrte(); renderDatalist(); toast(n + ' Orte importiert');
+  if (gMap) geocodeAll(true);
+}
+async function geocodeAll(silent) {
+  if (!gMap) return toast('Karte nicht geladen', true);
+  const todo = orte.filter(o => !hasCoords(o) && o.approx !== 'fail');
+  if (!todo.length) { if (!silent) toast('Alle Orte sind verortet'); return; }
+  for (const o of todo) { await geocodeOrt(o); await new Promise(r => setTimeout(r, 120)); }
+  renderOrte(); toast(todo.length + ' Ort(e) verortet');
+}
+function renderOrte() {
+  const q = ($('orteSearch').value || '').toLowerCase();
+  const list = orte.filter(o => !o.temp).filter(o => !q || [o.label, o.strasse, o.ort, o.fmt, o.notiz].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => ortTitle(a).localeCompare(ortTitle(b), 'de'));
+  if (!list.length) { $('orteBody').innerHTML = '<tr><td colspan="5" class="hint" style="padding:20px 8px">' + (q ? 'Keine Treffer.' : 'Noch keine Orte gespeichert. Orte ohne Adresse (nur Stadt) sind möglich.') + '</td></tr>'; return; }
+  $('orteBody').innerHTML = list.map(o => {
+    const acc = o.approx === 'fail' ? '<span class="pill red">nicht gefunden</span>' : hasCoords(o) ? (o.approx ? '<span class="pill gray">nur Ort</span>' : '<span class="pill green">Adresse</span>') : '<span class="pill amber">ungeprüft</span>';
+    return '<tr><td><strong>' + esc(o.label || '–') + '</strong></td><td>' + esc(ortQuery(o)) + (o.fmt && o.fmt !== ortQuery(o) ? '<div class="hint">' + esc(o.fmt) + '</div>' : '') + '</td><td>' + acc + '</td><td class="hint">' + (o.aufenthalt != null ? '<span class="pill green" title="Eigene Aufenthaltszeit">' + o.aufenthalt + ' min</span> ' : '') + esc(o.notiz || '') + '</td>' +
+      '<td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="ortToTour(\'' + o.id + '\')"><i class="ti ti-plus"></i>Tour</button> <button class="btn sm icon" onclick="editOrt(\'' + o.id + '\')" title="Bearbeiten"><i class="ti ti-pencil"></i></button> <button class="btn sm icon danger" onclick="deleteOrt(\'' + o.id + '\')" title="Löschen"><i class="ti ti-trash"></i></button></td></tr>';
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// 11. EINRICHTUNG
+// ═══════════════════════════════════════════
+function renderSetup() {
+  const s = settings;
+  $('setupBanner').innerHTML = s.setup ? '' : '<div class="banner"><i class="ti ti-sparkles"></i><div><b>Willkommen bei FieldBase Light.</b><div class="hint">Einmal einrichten: Home festlegen, Maps-Key eintragen und die Branchen für Kundenvorschläge wählen. Alles wird lokal im Browser gespeichert.</div></div></div>';
+  $('sHomeStrasse').value = s.home.strasse; $('sHomeOrt').value = s.home.ort;
+  $('homeFmt').textContent = s.home.fmt ? 'Gefunden: ' + s.home.fmt : '';
+  $('homeStatus').textContent = homeOk() ? 'gesetzt' : 'nicht gesetzt'; $('homeStatus').className = 'pill ' + (homeOk() ? 'green' : 'gray');
+  $('sKey').value = s.mapsKey;
+  $('sStart').value = s.start; $('sEnde').value = s.ende; $('sStay').value = s.aufenthalt; $('sPuffer').value = s.puffer;
+  $('sPauseAb').value = s.pauseAb; $('sPauseMin').value = s.pauseMin;
+  $('sReturn').classList.toggle('on', s.rueckkehr); $('sPause').classList.toggle('on', s.pauseAn); $('sRating').classList.toggle('on', s.rating);
+  $('sRadius').value = s.radius; $('radiusVal').textContent = s.radius + ' km'; $('sMax').value = String(s.max);
+  document.querySelectorAll('#sModus button').forEach(b => b.classList.toggle('on', b.dataset.m === s.modus));
+  $('typGroups').innerHTML = BRANCHEN.map(g => '<div class="grp-label">' + esc(g.g) + '</div><div class="tag-list">' +
+    g.t.map(([k, l]) => '<div class="tag' + (s.typen.includes(k) ? ' active' : '') + '" onclick="toggleTyp(\'' + k + '\')">' + esc(l) + '</div>').join('') + '</div>').join('');
+  $('typCount').textContent = (s.typen.length + s.begriffe.length) + ' aktiv';
+  $('termList').innerHTML = s.begriffe.length ? s.begriffe.map((b, i) => '<div class="tag active" onclick="removeTerm(' + i + ')">' + esc(b) + ' <i class="ti ti-x"></i></div>').join('') : '<span class="hint">Keine eigenen Begriffe.</span>';
+  $('termQuick').innerHTML = QUICK_TERMS.filter(q => !s.begriffe.includes(q)).map(q => '<div class="tag" onclick="addTerm(\'' + esc(q) + '\')"><i class="ti ti-plus"></i>' + esc(q) + '</div>').join('');
+  $('ignoreInfo').textContent = s.ignoriert.length + ' Vorschläge ausgeblendet';
+}
+function settingsChanged() { saveSettings(); sugResults = []; renderSugPanel(); invalidate(); }
+function toggleSetting(key, el) { settings[key] = !settings[key]; el.classList.toggle('on', settings[key]); saveSettings(); invalidate(); }
+function toggleTyp(k) { settings.typen = settings.typen.includes(k) ? settings.typen.filter(x => x !== k) : [...settings.typen, k]; renderSetup(); settingsChanged(); }
+function setModus(m) { settings.modus = m; renderSetup(); settingsChanged(); }
+function addTerm(v) {
+  const val = (v ?? $('termInput').value).trim(); if (!val || settings.begriffe.includes(val)) return;
+  if (settings.begriffe.length >= 6) return toast('Max. 6 eigene Begriffe (jede Suche kostet API-Kontingent)', true);
+  settings.begriffe.push(val); $('termInput').value = ''; renderSetup(); settingsChanged();
+}
+function removeTerm(i) { settings.begriffe.splice(i, 1); renderSetup(); settingsChanged(); }
+function resetIgnore() { settings.ignoriert = []; saveSettings(); renderSetup(); toast('Ausgeblendete Vorschläge zurückgesetzt'); }
+async function saveHome() {
+  settings.home = { strasse: $('sHomeStrasse').value.trim(), ort: $('sHomeOrt').value.trim(), lat:null, lng:null, fmt:'' };
+  saveSettings();
+  if (!settings.home.ort && !settings.home.strasse) { renderSetup(); return toast('Bitte Adresse eingeben', true); }
+  if (!gMap) { renderSetup(); return toast('Gespeichert – wird verortet, sobald die Karte geladen ist'); }
+  const ok = await geocodeHome();
+  renderSetup(); renderBanner(); tourCalc = null; renderMarkers(); scheduleAutoCalc(true);
+  toast(ok ? 'Home gespeichert' : 'Adresse nicht gefunden', !ok);
+}
+function saveKey() {
+  const k = $('sKey').value.trim(); if (!k) return toast('Bitte API-Key eingeben', true);
+  const changed = k !== settings.mapsKey; settings.mapsKey = k; saveSettings(); renderBanner();
+  if (changed && $('gmScript')) { toast('Key geändert – Seite wird neu geladen'); setTimeout(() => location.reload(), 900); return; }
+  loadMaps();
+}
+function finishSetup() {
+  settings.setup = true; saveSettings(); renderSetup(); showView('tour');
+  if (!homeOk() || !settings.mapsKey) toast('Hinweis: Home und Maps-Key werden für die Routenberechnung benötigt', true);
+}
+document.addEventListener('change', e => {
+  const k = e.target.dataset?.s; if (!k) return;
+  const v = e.target.value;
+  settings[k] = ['aufenthalt','puffer','pauseMin','radius','max'].includes(k) ? (v === '' ? DEFAULT_SETTINGS[k] : +v) : v;
+  if (k === 'radius' || k === 'max') settingsChanged(); else { saveSettings(); invalidate(); }
+});
+
+// Datensicherung
+function exportData() {
+  const data = { app:'FieldBase Light', version:1, exportiert:new Date().toISOString(), settings, orte: orte.filter(o => !o.temp || touren.some(t => t.stops.some(s => s.oid === o.id))), touren };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'FieldBase-Light-Sicherung-' + todayStr() + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function importData(input) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!Array.isArray(d.orte) || !Array.isArray(d.touren)) throw new Error('Format');
+      if (!confirm('Aktuelle Daten durch die Sicherung ersetzen? (' + d.orte.length + ' Orte, ' + d.touren.length + ' Touren)')) return;
+      const keepKey = settings.mapsKey;
+      settings = Object.assign({}, DEFAULT_SETTINGS, d.settings || {}); if (!settings.mapsKey) settings.mapsKey = keepKey;
+      orte = d.orte; touren = d.touren; aktiveTourId = touren[0]?.id || null;
+      saveSettings(); saveOrte(); saveTouren(); toast('Sicherung importiert'); setTimeout(() => location.reload(), 700);
+    } catch(e) { toast('Datei ist keine gültige Sicherung', true); }
+  };
+  r.readAsText(f); input.value = '';
+}
+
+// ═══════════════════════════════════════════
+// 12. NAVIGATION & START
+// ═══════════════════════════════════════════
+function toggleSidebar() { $('sidebar').classList.toggle('open'); $('mobileOverlay').classList.toggle('open'); }
+function closeSidebar() { $('sidebar').classList.remove('open'); $('mobileOverlay').classList.remove('open'); }
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + id));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.view === id));
+  $('viewTitle').textContent = { tour:'Tourplanung', orte:'Orte', setup:'Einrichtung' }[id];
+  closeSidebar();
+  if (id === 'tour') { renderTour(); if (gMap) google.maps.event.trigger(gMap, 'resize'); }
+  if (id === 'orte') renderOrte();
+  if (id === 'setup') renderSetup();
+  try { history.replaceState(null, '', '#' + id); } catch(e) {}
+}
+
+(function start() {
+  if (!touren.length) newTour(true);
+  if (!getTour()) aktiveTourId = touren[touren.length-1].id;
+  cleanupTemp();
+  setMapsBadge(settings.mapsKey ? 'wait' : 'off');
+  const hash = location.hash.replace('#', '');
+  const first = !settings.setup ? 'setup' : (['tour','orte','setup'].includes(hash) ? hash : 'tour');
+  showView(first);
+  if (first !== 'tour') renderTour();
+  loadMaps();
+})();
+</script>
+<style>
+@media (max-width:900px){
+  .tour-layout,.grid2{grid-template-columns:minmax(0,1fr)}
+  #googleMap{height:340px}
+}
+@media (max-width:768px){
+  :root{--nav-w:0px}
+  #sidebar{position:fixed;left:-240px;top:0;bottom:0;width:240px;z-index:50;transition:left .25s ease}
+  #sidebar.open{left:0;box-shadow:4px 0 24px rgba(0,0,0,.18)}
+  #hamburger{display:flex}
+  .content{padding:14px}.topbar{padding:10px 14px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tl-row{grid-template-columns:30px minmax(0,1fr) auto}
+  input,select,textarea{font-size:16px}
+}
+</style>
+</body>
+</html>
